@@ -20,7 +20,7 @@ class AVIDDatasetControlContextual(BaseDatasetControlContextual):
 
 class AVIDLibraryContextual(BaseLibraryContextual):
     metadata_urls = [
-        "https://downloads-qcif.bioplatforms.com/bpa/avid_staging/metadata/2026-11-24/"
+        "https://downloads-qcif.bioplatforms.com/bpa/avid_staging/metadata/2026-11-30/"
     ]
     name = "avid-library-contextual"
 
