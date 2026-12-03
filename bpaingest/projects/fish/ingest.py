@@ -227,9 +227,12 @@ class FishIlluminaShortreadMetadata(FishBaseMetadata):
                          fld('model_base_caller', 'model_base_caller'),
                       ],
                       "options": {
-        "sheet_name": "library_metadata",
-        "header_length": 1,
-        "column_name_row_index": 0,
+                          "sheet_name": [
+                              "library_metadata",
+                              "Sheet1",
+                          ],
+                      "header_length": 1,
+                      "column_name_row_index": 0,
         },
     }
 
@@ -375,7 +378,10 @@ class FishPacbioHifiMetadata(FishBaseMetadata):
             fld("common_name", "common_name", optional=True),
         ],
         "options": {
-            "sheet_name": "library_metadata",
+            "sheet_name": [
+                "library_metadata",
+                "Sheet1",
+            ],
             "header_length": 1,
             "column_name_row_index": 0,
         },
@@ -451,7 +457,7 @@ class FishONTPromethionMetadata(FishBaseMetadata):
             fld('bioplatforms_library_id', 'bioplatforms_library_id', coerce=ingest_utils.extract_ands_id),
             fld('bioplatforms_sample_id', 'bioplatforms_sample_id', coerce=ingest_utils.extract_ands_id),
             fld('bioplatforms_dataset_id', 'bioplatforms_dataset_id', coerce=ingest_utils.extract_ands_id),
-            fld('work_order', 'work_order'),
+            fld('work_order', 'work_order', coerce=ingest_utils.int_or_comment),
             fld('facility_project_code', 'facility_project_code'),
             fld('specimen_id', 'specimen_id'),
             fld('sample_id', 'sample_id'),
@@ -504,7 +510,8 @@ class FishONTPromethionMetadata(FishBaseMetadata):
                 "library_genomics",
                 "library_metadata",
                 "Sequencing metadata",
-                "Library metadata"
+                "Library metadata",
+                "Sheet1"
             ],
             "header_length": 1,
             "column_name_row_index": 0,
@@ -662,7 +669,7 @@ class FishHiCMetadata(FishBaseMetadata):
             fld("analysis_software_version", "analysis_software_version", optional=True),
             fld("file_type", "file_type", optional=True),
             fld("experimental_design", "experimental_design"),
-            fld("work_order", "work_order", coerce=ingest_utils.get_int),
+            fld('work_order', 'work_order', coerce=ingest_utils.int_or_comment),
             fld("scientific_name", "scientific_name"),
             fld("library_index_id_dual", "library_index_id_dual", optional=True),
             fld("library_index_seq_dual", "library_index_seq_dual", optional=True),
@@ -675,7 +682,10 @@ class FishHiCMetadata(FishBaseMetadata):
             fld("model_base_caller", "model_base_caller", optional=True),
         ],
         "options": {
-            "sheet_name": "library_metadata",
+            "sheet_name": [
+                "library_metadata",
+                "Sheet1",
+            ],
             "header_length": 1,
             "column_name_row_index": 0,
         },
