@@ -121,7 +121,7 @@ class BaseMetadata:
         if 'bpa-ingest.json' not in fname:  # this file is created by the ingest and can be ignored.
             p = self.parse_manifest_unwrapped(fname)
             for tpl in p.matches:
-               yield tpl
+                yield tpl
             for tpl in p.no_match:
                 self._logger.error("No match for filename: `%s'" % tpl)
 
@@ -160,12 +160,13 @@ class BaseMetadata:
         if not files_from_manifest_or_md5:
             files_from_manifest_or_md5 = self.md5_lines()
 
-        for filename, md5, md5_file, file_info in files_from_manifest_or_md5:
+        for filename, md5, manifest_size, manifest_path, md5_file, file_info in files_from_manifest_or_md5:
             resource = file_info.copy()
             resource["md5"] = resource["id"] = md5
             resource["name"] = clean_filename(os.path.basename(filename))
             resource["resource_path"] = os.path.dirname(filename)
             resource["resource_type"] = self.ckan_data_type
+            resource["manifest_size"] = manifest_size
             # these are set to False by default
             # methods to a) determine if they should be set to True and
             #            b) set other values within the resource (eg adjusted id, file location etc) as required
@@ -184,6 +185,10 @@ class BaseMetadata:
             if raw_resources_info:
                 legacy_url = urljoin(
                     raw_resources_info["base_url"], quote(os.path.basename(filename))
+                )
+            if self.source_url:
+                legacy_url = urljoin(
+                    self.source_url, manifest_path, quote(os.path.basename(filename))
                 )
             self._add_datatype_specific_info_to_resource(resource, md5_file)
             if hasattr(self, "common_files_match"):
@@ -229,6 +234,7 @@ class BaseMetadata:
                     if md5_file not in md5_files_added_as_resources:
                         resources.extend(self.generate_md5_resources(md5_file))
                         md5_files_added_as_resources.add(md5_file)
+
         return resources
 
     def _add_datatype_specific_info_to_resource(self, resource, md5_file=None):
@@ -479,7 +485,7 @@ class BaseMetadata:
                 )
 
             self._logger.info("Processing manifest file {}".format(manifest_file))
-            for filename, md5, file_info in self.parse_manifest_file(manifest_file):
+            for filename, md5, manifest_size, manifest_path, file_info in self.parse_manifest_file(manifest_file):
                 if filename not in files_in_manifest:
                     files_in_manifest.add(filename)
                 else:
@@ -490,7 +496,7 @@ class BaseMetadata:
                         )
                     )
 
-                yield filename, md5, manifest_file, file_info
+                yield filename, md5, manifest_size, manifest_path, manifest_file, file_info
 
     def md5_lines(self):
         files_in_md5 = set({})
@@ -519,7 +525,7 @@ class BaseMetadata:
                         )
                     )
 
-                yield filename, md5, md5_file, file_info
+                yield filename, md5, None, None, md5_file,  file_info
 
     def generate_md5_resources(self, md5_file):
         self._logger.info("Processing md5 file {}".format(md5_file))

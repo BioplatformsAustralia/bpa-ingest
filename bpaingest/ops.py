@@ -347,6 +347,60 @@ def check_resource(
     return None
 
 
+def check_manifest_resource(
+        ckan_archive_info,
+        manifest_obj,
+        current_url,
+ ):
+
+    """
+    returns None if the ckan_obj looks good (is on the CKAN server, size matches legacy url size)
+    otherwise returns a short string describing the problem
+    """
+    logger.debug("start check_manifest_resource `%s' " % current_url)
+    if current_url is None:
+        logger.error("resource missing (no current URL)")
+        return "missing"
+
+    if not ckan_archive_info.on_ckan(current_url):
+        logger.error("resource is not hosted on CKAN server: %s" % (current_url))
+        return "not-on-ckan"
+
+    # determine the size of the original file from the manifest
+    manifest_size = manifest_obj["manifest_size"]
+    if manifest_size is None:
+        logger.error("error getting manifest size from: %s" % (str(manifest_obj)))
+        return "error-getting-size-legacy"
+
+    # check if current file name aligns with filename on manifest
+
+    current_filename = current_url.split("/")[-1]
+    if current_filename != manifest_obj["name"]:
+        return "filename-change-reupload-needed"
+
+    # single call to s3 from this function to speed up checks
+    try:
+        current_size, current_etag = ckan_archive_info.get_size_and_etag(current_url)
+    except TypeError:
+        current_size = None
+
+    # determine the URL of the proxied s3 resource, and then its size
+    if current_size is None:
+        logger.error("error getting s3 size of: %s" % (current_url))
+        return "error-getting-size-s3"
+
+    if current_size != manifest_size:
+        logger.error(
+            "CKAN resource %s has incorrect size: %d (should be %d)"
+            % (current_url, current_size, manifest_size)
+        )
+        return "wrong-size"
+
+
+    logger.debug("end check_manifest_resource `%s' " % current_url)
+    return None
+
+
 def resolve_legacy_file(legacy_url, auth):
     if legacy_url and legacy_url.startswith("file:///"):
         raise Exception(

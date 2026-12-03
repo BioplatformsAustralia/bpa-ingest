@@ -6,6 +6,7 @@ from bpaingest.ops import (
     ckan_method,
     patch_if_required,
     check_resource,
+    check_manifest_resource,
     create_resource,
     reupload_resource,
     get_organization,
@@ -269,6 +270,35 @@ def check_resources(ckan, current_resources, resource_id_legacy_url, auth, num_t
 
     return to_reupload
 
+def check_manifest_resources(ckan, current_resources, manifest_resources):
+    to_reupload = []
+    ckan_archive_info = CKANArchiveInfo(ckan)
+    logger.info("%d resources to be checked" % (len(current_resources)))
+
+    def check(current_ckan_obj, manifest_obj, current_url):
+        obj_id = current_ckan_obj["id"]
+        resource_issue = check_manifest_resource(  ckan_archive_info,
+            manifest_obj,
+            current_url,
+        )
+        if resource_issue:
+            logger.error(
+                "resource check failed (%s) queued for re-upload: %s"
+                % (resource_issue, obj_id)
+            )
+            ########!!! need to figure what to put it the URL for uploading
+            to_reupload.append((current_ckan_obj, current_ckan_obj['url']))
+        else:
+            logger.info("resource check OK: %s" % (obj_id))
+
+    for current_ckan_obj in current_resources:
+        obj_id = current_ckan_obj["id"]
+        manifest_obj = manifest_resources.get(obj_id)
+        current_url = current_ckan_obj.get("url")
+        check(current_ckan_obj, manifest_obj, current_url)
+
+
+    return to_reupload
 
 def audit_resources(ckan, current_resources):
     logger.info("%d resources to be audited" % (len(current_resources)))
@@ -284,6 +314,14 @@ def check_package_resources(ckan, ckan_packages, resource_id_legacy_url, auth):
         all_resources += current_resources
 
     return check_resources(ckan, all_resources, resource_id_legacy_url, auth, 8)
+
+def check_package_resources_against_manifest(ckan, ckan_packages, manifest_resources):
+    all_resources = []
+    for package_obj in sorted(ckan_packages, key=lambda p: p["name"]):
+        current_resources = package_obj["resources"]
+        all_resources += current_resources
+
+    return check_manifest_resources(ckan, all_resources, manifest_resources)
 
 
 def audit_package_resources(ckan, ckan_packages):
@@ -486,6 +524,7 @@ def write_reuploads(**kwargs):
 
 def sync_resources(
     ckan,
+    meta,
     resources,
     resource_linkage_attrs,
     ckan_packages,
@@ -514,8 +553,9 @@ def sync_resources(
     # wire the resources to their CKAN package
     resource_idx = {}
     resource_id_legacy_url = {}
+    resource_id_manifest_info = {}
     shared_resources = {}
-    for resource_linkage, legacy_url, resource_obj in resources:
+    for resource_linkage, legacy_url, resource_obj in resources: # these are the resources from mirror or manifest
         package_id = resource_linkage_package_id.get(resource_linkage)
         if do_single_ticket is None:
             if package_id is None:
@@ -537,6 +577,7 @@ def sync_resources(
         if obj["id"] in resource_id_legacy_url:
             raise Exception("duplicate resource ID: {}".format(obj["id"]))
         resource_id_legacy_url[obj["id"]] = legacy_url
+        resource_id_manifest_info[obj["id"]] = obj
         # if this is a shared resource, and not already on the list of shared resources, add it in.
         # shared resource should be unique by md5 and filename, so use that as a key.
         if "shared_file" in obj and obj["shared_file"]:
@@ -573,6 +614,11 @@ def sync_resources(
         with open(kwargs["reuploads_path"], "rb") as reader:
             to_reupload = pickle.load(reader)
         logger.info(f"Reuploads disk cache read completed.")
+    elif kwargs["check_manifests"]:
+        to_reupload =  check_package_resources_against_manifest(
+            ckan, ckan_packages, resource_id_manifest_info
+        )
+
     else:
         # check all existing resources on all existing packages, in parallel
         to_reupload = check_package_resources(
@@ -672,6 +718,7 @@ def sync_metadata(
     )
     sync_resources(
         ckan,
+        meta,
         resources,
         meta.resource_linkage,
         ckan_packages,

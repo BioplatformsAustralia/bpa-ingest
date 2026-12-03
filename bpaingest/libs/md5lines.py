@@ -14,7 +14,8 @@ class MD5Parser(RawParser):
                 if not m:
                     self.no_match.append(path)
                     continue
-                self.matches.append((path, md5, m.groupdict()))
+                # 3rd element is the size, only available in the manifest, not md5.
+                self.matches.append((path, md5, None, m.groupdict()))
 
 
 def md5lines(fd):

@@ -16,6 +16,7 @@ class ManifestParser(RawParser):
                 if not m:
                     self.no_match.append(file['name'])
                     continue
-                self.matches.append((file['name'], file['md5'], m.groupdict()))
+
+                self.matches.append((file['name'], file['md5'], file['size'], file['path'], m.groupdict()))
 
 

@@ -143,7 +143,14 @@ def setup_sync(subparser):
         default=None,
         help="Process a single ticket only",
     )
-
+    subparser.add_argument(
+        "--check-manifests",
+        "-cm",
+        action="store_const",
+        const=True,
+        default=False,
+        help="use manifest files for resource file sizes",
+    )
 
 def setup_hash(subparser):
     setup_ckan(subparser)
@@ -186,6 +193,7 @@ def sync(args):
         "read_reuploads": args.read_reuploads,
         "reuploads_path": make_reuploads_cache_path(logger, args),
         "write_reuploads_interval": validate_write_reuploads_interval(logger, args),
+        "check_manifests": args.check_manifests,
     }
     with DownloadMetadata(
         logger,

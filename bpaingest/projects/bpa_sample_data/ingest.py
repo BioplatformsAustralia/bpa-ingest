@@ -51,6 +51,14 @@ class BSDBaseMetadata(BaseMetadata):
     def _set_metadata_vars(self, filename):
         self.xlsx_info = self.metadata_info[os.path.basename(filename)]
         self.ticket = self.xlsx_info["ticket"]
+        if self.source_url:
+            # we need to strip away the filename and any params at the end, of the xlsx base_url, and replace the
+            # github part with the actual source part
+            new_url = self.xlsx_info["base_url"]
+            new_url = new_url.replace(self.metadata_urls[0],
+                                      self.source_url)  # these are presented as a list, but first one will do.
+            new_url = new_url.rsplit('/', 1)[0] # remove the filename that belonged to the xlsx file.
+            self.xlsx_info["base_url"] = new_url
 
     def _get_common_packages(self):
         self._logger.info(
@@ -63,9 +71,9 @@ class BSDBaseMetadata(BaseMetadata):
                     self.initiative, os.path.basename(fname)
                 )
             )
-            rows = self.parse_spreadsheet(fname, self.metadata_info)
             if self.method_exists("_set_metadata_vars"):
                 self._set_metadata_vars(fname)
+            rows = self.parse_spreadsheet(fname, self.metadata_info)
             for row in rows:
                 if not row.library_id and not row.flowcell_id:
                     continue
@@ -73,6 +81,7 @@ class BSDBaseMetadata(BaseMetadata):
                 library_id = row.library_id
                 dataset_id = row.dataset_id
                 obj = row._asdict()
+
                 track_meta = self.get_tracking_info(row.ticket)
                 if track_meta is not None:
                     obj.update(track_meta._asdict())
@@ -140,6 +149,8 @@ class BSDSampleImagesMetadata(BSDBaseMetadata):
         #"https://downloads-qcif.bioplatforms.com/bpa/bpa_sample_data/sample-images/",
         "https://api.github.com/repos/BioplatformsAustralia/bpa-ingest-metadata/contents/bpa-sample-data/sample-images"
     ]
+    source_url = "https://downloads-qcif.bioplatforms.com/bpa/bpa_sample_data/sample-images"
+
     metadata_url_components = ("ticket",)
     resource_linkage = ("library_id", "flowcell_id")
 

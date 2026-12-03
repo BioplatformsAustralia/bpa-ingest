@@ -153,6 +153,14 @@ def get_raw_resources_metadata(resources, linkage_tpl, full_path_name):
             return (resource_linkage, legacy_url, resource_obj)
 
 
+def get_resources_metadata_from_manifests(resources, linkage_tpl, full_path_name):
+    raw_filename = os.path.basename(full_path_name)
+    for resource_linkage, legacy_url, resource_obj in resources:
+        if resource_linkage == linkage_tpl and raw_filename == resource_obj.get(
+            "name", ""
+        ):
+            return (resource_linkage, legacy_url, resource_obj)
+
 def update_raw_resources_metadata(resources, linkage_tpl, full_path_name):
     raw_filename = os.path.basename(full_path_name)
     for resource_linkage, legacy_url, resource_obj in resources:
