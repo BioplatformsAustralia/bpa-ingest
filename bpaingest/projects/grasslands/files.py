@@ -27,7 +27,7 @@ ILLUMINA__RNA_AND_PHYLO_SHORTREAD_PATTERN = r"""
     (?P<flowcell_id>\w{9,10})_
     (?P<index>[G|A|T|C|-]{8,12}([_-][G|A|T|C|-]{8,12})?)_
     (?P<runsamplenum>S?\d*)_?
-    (?P<lane>L\d{3})_
+    ((?P<lane>L\d{3})_)?
     (?P<read>[R|I][1|2])
     (_001|)
     \.fastq\.gz$
