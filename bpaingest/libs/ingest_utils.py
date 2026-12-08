@@ -22,7 +22,7 @@ def fix_pcr(logger, pcr):
     if val == "i.e. P or F":
         return None
     if val not in ("P", "F", ""):
-        logger.error("PCR value is neither F, P or " ", setting to X: `%s'" % (val))
+        logger.warning("PCR value is neither F, P or " ", setting to X: `%s'" % (val))
         val = "X"
     return val
 
@@ -269,7 +269,7 @@ def get_clean_number(logger, val, default=None):
     try:
         return float(val)
     except TypeError:
-        logger.error("Invalid number - Type error: {} ".format(str(val)))
+        logger.warning("Invalid number - Type error: {} ".format(str(val)))
         return default
     except ValueError:
         if val not in [
@@ -523,7 +523,7 @@ def _get_date(logger, dt, silent=False):
         pass
 
     if not silent:
-        logger.error("Date `{}` is not in a supported format".format(dt))
+        logger.warning("Date `{}` is not in a supported format".format(dt))
     return None
 
 
