@@ -473,12 +473,12 @@ class AVIDGenomeAssemblyMetadata(AVIDBaseMetadata):
 
             fld('bioplatforms_assembly_id', 'bioplatforms_assembly_id',
                 coerce=ingest_utils.extract_ands_id),
-            fld('bpa_package_id', 'bpa_package_id'),
+            fld('bpa_package_id',  re.compile(r"(bioplatforms_package_id|bpa_package_id)")),
             # note the following ids are not coerced to ands ids as they may contain lists
             fld('bioplatforms_library_id', 'bioplatforms_library_id'),
             fld('bioplatforms_sample_id', 'bioplatforms_sample_id'),
             fld('bioplatforms_dataset_id', 'bioplatforms_dataset_id'),
-            fld('bioplatforms_project_id', 'bioplatforms_project_id'),
+            fld('bioplatforms_project_id',  re.compile(r"(bioplatforms_project|bioplatforms_project_id)")),
             fld('bioproject_title', 'bioproject_title'),
             fld('bioproject_description', 'bioproject_description'),
             fld('assembly_tolid', 'assembly_tolid'),
