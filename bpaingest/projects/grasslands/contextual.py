@@ -24,7 +24,7 @@ class AGDatasetControlContextual(BaseDatasetControlContextual):
 
 class AGLibraryContextual(BaseLibraryContextual):
     metadata_urls = [
-        "https://downloads-qcif.bioplatforms.com/bpa/grasslands/metadata/2026-12-08/"
+        "https://downloads-qcif.bioplatforms.com/bpa/grasslands/metadata/2026-12-14/"
     ]
     name = "ag-library-contextual"
     sheet_names = [
