@@ -338,6 +338,7 @@ def test_amd_metagenomics_novaseq_control():
 def test_edna_amplicon_re():
     filenames = [
         "684983_MFUE2_AAJ7FG2M5_AGTTACGAGC-AACGGATAAG_S563_L001_R1_001.fastq.gz",
+        "685865_F16S_BXF81405-2427_ATAAGCGGAG-CGTAGAACAG_S2_L001_R2_001.fastq.gz"
     ]
     for filename in filenames:
         assert edna_amplicon_filename_re.match(filename) is not None
